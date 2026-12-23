@@ -11,11 +11,9 @@ export default function SearchBar({searchText, onSearchChange} : SearchBarProps)
         onSearchChange(event.target.value)
     }
 
-    return <>
-        <label>
+    return <label>
             Search:
             <input value={searchText} 
             onChange={handleChange}/>
         </label>
-    </>
 }

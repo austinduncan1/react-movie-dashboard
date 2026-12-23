@@ -1,12 +1,12 @@
 interface ClearSearchButtonProps {
-    onClick : (search : string) => void
+    onClick : () => void
 }
 
 export default function ClearSearchButton({onClick} : ClearSearchButtonProps)
 {
     function handleClick()
     {
-        onClick('')
+        onClick()
     }
 
     return <button type="button" onClick={handleClick}>Clear Search</button>

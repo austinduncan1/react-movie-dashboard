@@ -43,26 +43,31 @@ const movies: Movie[] = [
   }
 ]
 
-function lowercaseFilter(movies : Movie[], normalizedSearch : string) : Movie[]
+function lowercaseFilter(movies : Movie[], searchString : string) : Movie[]
 {
-  return movies.filter(movie => movie.title.toLowerCase().includes(normalizedSearch));
+  return movies.filter(movie => movie.title.toLowerCase().includes(searchString.toLowerCase()));
 }
 
 function App() 
 {
   const [searchString, setSearchString] = useState('')
 
-  let normalizedSearch = searchString.toLowerCase()
-  const moviesAfter2020 = movies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
-  const moviesBefore2000 = movies.filter(movie => movie.year < 2000)
+  const matchingMovies = lowercaseFilter(movies, searchString)
+  const moviesAfter2020 = matchingMovies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
+  const moviesBefore2000 = matchingMovies.filter(movie => movie.year < 2000)
+
+function clearSearchString()
+{
+  setSearchString('')
+}
 
   return (
     <>
       <SearchBar searchText={searchString} onSearchChange={setSearchString}/>
-      {searchString != '' && <ClearSearchButton onClick={setSearchString}/>}
-      <MovieList movies={lowercaseFilter(movies, normalizedSearch)} heading="All Movies" />
-      <MovieList movies={lowercaseFilter(moviesAfter2020, normalizedSearch)} heading="Movies Released After 2020" />
-      <MovieList movies={lowercaseFilter(moviesBefore2000, normalizedSearch)} heading="Movies Released Before 2000" />
+      {searchString !== '' && <ClearSearchButton onClick={clearSearchString}/>}
+      <MovieList movies={matchingMovies} heading="All Movies" />
+      <MovieList movies={moviesAfter2020} heading="Movies Released After 2020" />
+      <MovieList movies={moviesBefore2000} heading="Movies Released Before 2000" />
     </>
   );
 }
