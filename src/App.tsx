@@ -4,6 +4,7 @@ import type { Movie } from './movie';
 import MovieList from './MovieList';
 import SearchBar from './SearchBar';
 import ClearSearchButton from './ClearSearchButton';
+import { AddMovieForm } from './AddMovieForm';
 
 const initialMovies: Movie[] = [
   {
@@ -82,8 +83,27 @@ function App()
   }
   const totalWatchedCount = movies.filter(movie => movie.isWatched).length
   
+  function addMovie(titleInput : string, yearInput : number)
+  {
+    setMovies(prevMovies => 
+      {
+        const nextId = Math.max(0, ...prevMovies.map(movie => movie.id)) + 1
+        return prevMovies.concat(
+          {title : titleInput, year : yearInput, isWatched : false, id : nextId}
+        )
+      })
+  }
+
+  function checkInputUniqueByYearAndTitle(title : string, year : number)
+  {
+    return !movies.some(movie => movie.title.toLowerCase() === title.toLowerCase() 
+                          && movie.year === year)
+  }
+
   return (
     <>
+      <AddMovieForm onAddMovie={addMovie} isMovieUnique={checkInputUniqueByYearAndTitle}/>
+      <br/>
       <SearchBar searchText={searchString} onSearchChange={setSearchString}/>
       {searchString !== '' && <ClearSearchButton onClick={clearSearchString}/>}
       <label htmlFor="isWatchFilter">
