@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "title": "The Notebook",
+    "year": 2004,
+    "isWatched": false
+  },
+  {
+    "id": 2,
+    "title": "The Choice",
+    "year": 2016,
+    "isWatched": false
+  },
+  {
+    "id": 3,
+    "title": "Happy Gilmore",
+    "year": 1996,
+    "isWatched": false
+  },
+  {
+    "id": 4,
+    "title": "Avengers: Endgame",
+    "year": 2019,
+    "isWatched": false
+  },
+  {
+    "id": 5,
+    "title": "The Batman",
+    "year": 2022,
+    "isWatched": false
+  },
+  {
+    "id": 6,
+    "title": "Project Hail Mary",
+    "year": 2026,
+    "isWatched": false
+  },
+    {
+    "id": 7,
+    "title": "Dune",
+    "year": 2021,
+    "isWatched": false
+  }
+]

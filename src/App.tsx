@@ -1,55 +1,11 @@
 import './App.css'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import type { Movie } from './movie';
 import MovieList from './MovieList';
 import SearchBar from './SearchBar';
 import ClearSearchButton from './ClearSearchButton';
 import { AddMovieForm } from './AddMovieForm';
-
-const initialMovies: Movie[] = [
-  {
-    id: 1,
-    title: 'The Notebook',
-    year: 2004,
-    isWatched: false,
-  },
-  {
-    id: 2,
-    title: 'The Choice',
-    year: 2016,
-    isWatched: false,
-  },
-  {
-    id: 3,
-    title: 'Happy Gilmore',
-    year: 1996,
-    isWatched: false,
-  },
-  {
-    id: 4,
-    title: 'Avengers: Endgame',
-    year: 2019,
-    isWatched: false,
-  },
-  {
-    id: 5,
-    title: 'The Batman',
-    year: 2022,
-    isWatched: false,
-  },
-  {
-    id: 6,
-    title: 'Project Hail Mary',
-    year: 2026,
-    isWatched: false,
-  },
-    {
-    id: 7,
-    title: 'Dune',
-    year: 2021,
-    isWatched: false,
-  }
-]
 
 function applyFilters(movies : Movie[], searchString : string, applyWatchedFilter : boolean) : Movie[]
 {
@@ -61,12 +17,21 @@ function applyFilters(movies : Movie[], searchString : string, applyWatchedFilte
 function App() 
 {
   const [searchString, setSearchString] = useState('')
-  const [movies, setMovies] = useState<Movie[]>(initialMovies)
+  const [movies, setMovies] = useState<Movie[]>([])
   const [isOnlyWatched, setIsOnlyWatched] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const matchingMovies = applyFilters(movies, searchString, isOnlyWatched)
   const moviesAfter2020 = matchingMovies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
   const moviesBefore2000 = matchingMovies.filter(movie => movie.year < 2000)
+  useEffect(() => 
+    {
+      axios.get<Movie[]>("/movies.json")
+          .then(response => setMovies(response.data))
+          .catch(errorResp => setError(errorResp.message))
+          .finally(() => setIsLoading(false))
+    }, [])
 
   function clearSearchString()
   {
@@ -100,8 +65,27 @@ function App()
                           && movie.year === year)
   }
 
+  if (isLoading)
+  {
+    return <p>Loading movies...</p>
+  }
+
+  if (error)
+  {
+    return <p>The movies failed to load: {error}</p>
+  }
+
+  if (movies.length === 0)
+  {
+    return (<>
+      <p>There are currently no movies available.  Add one?</p>
+      <AddMovieForm onAddMovie={addMovie} isMovieUnique={checkInputUniqueByYearAndTitle}/>
+    </>);
+  }
+
   return (
     <>
+      {matchingMovies.length === 0 && <p>There are currently no movies that match your search.</p>}
       <AddMovieForm onAddMovie={addMovie} isMovieUnique={checkInputUniqueByYearAndTitle}/>
       <br/>
       <SearchBar searchText={searchString} onSearchChange={setSearchString}/>
