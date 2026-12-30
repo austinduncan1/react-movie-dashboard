@@ -24,13 +24,13 @@ function handleRequestError(error : unknown) : MovieState
     if (error.response)
       message = "Server returned error code: " + error.response.status
     else if (error.request)
-      message = "No response from server: " + error.request.status
+      message = "No response from server, Connection failed"
     else message = "Request setup failure"
     return ({status : 'error', message : message})
   } else if (error instanceof Error)
   {
     // js runtime error
-    return ({status : 'error', message : "Application encountered an error: " + errorResp.message})
+    return ({status : 'error', message : "Application encountered an error: " + error.message})
   } else
   {
     // build of request failed
