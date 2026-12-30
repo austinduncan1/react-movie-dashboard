@@ -15,6 +15,29 @@ function applyFilters(movies : Movie[], searchString : string, applyWatchedFilte
   }
 )}
 
+function handleRequestError(error : unknown) : MovieState
+{
+  if (axios.isAxiosError(error))
+  {
+    // server error
+    let message = ''
+    if (error.response)
+      message = "Server returned error code: " + error.response.status
+    else if (error.request)
+      message = "No response from server: " + error.request.status
+    else message = "Request setup failure"
+    return ({status : 'error', message : message})
+  } else if (error instanceof Error)
+  {
+    // js runtime error
+    return ({status : 'error', message : "Application encountered an error: " + errorResp.message})
+  } else
+  {
+    // build of request failed
+    return ({status : 'error', message : "An unexpected error has occurred"})
+  }
+}
+
 function App() 
 {
   const [searchString, setSearchString] = useState('')
@@ -29,24 +52,8 @@ function App()
               setMovieState({status : 'success', movies : response.data})
             else  setMovieState({status : 'error', message : "Server returned invalid results"})
           })
-          .catch<unknown>(errorResp => {
-            console.log("error handling!")
-            if (axios.isAxiosError(errorResp))
-            {
-              console.log("server error")
-              // server error
-              setMovieState({status : 'error', message : "Server returned error code: " + errorResp.status})
-            } else if (errorResp instanceof Error)
-            {
-              console.log("js runtime error")
-              // js runtime error
-              setMovieState({status : 'error', message : "Application encountered an error: " + errorResp.message})
-            } else
-            {
-              console.log("request error")
-              // build of request failed
-                setMovieState({status : 'error', message : "The request failed to build"})
-            }
+          .catch((errorResp : unknown) => {
+            setMovieState(handleRequestError(errorResp))
           })
     }, [])
 
@@ -73,7 +80,6 @@ function App()
         }
       }) 
   }
-  const totalWatchedCount = (movieState.status === 'success' ? movieState.movies.filter(movie => movie.isWatched).length : 0)
   
   function addMovie(titleInput : string, yearInput : number)
   {
@@ -126,6 +132,7 @@ function App()
   const matchingMovies = applyFilters(movieState.movies, searchString, isOnlyWatched)
   const moviesAfter2020 = matchingMovies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
   const moviesBefore2000 = matchingMovies.filter(movie => movie.year < 2000)
+  const totalWatchedCount = movieState.movies.filter(movie => movie.isWatched).length
 
   return (
     <>
@@ -138,7 +145,7 @@ function App()
         Show watched movies only: <input type="checkbox" id="isWatchFilter" checked={isOnlyWatched} onChange={(e) => setIsOnlyWatched(e.target.checked)}/>
       </label>
       <h2>Watched {totalWatchedCount} of {movieState.movies.length} movies (
-        {movieState.movies.length !== 0 ? Math.round((totalWatchedCount / movieState.movies.length) * 100) : 0}%)</h2>
+        {Math.round((totalWatchedCount / movieState.movies.length) * 100)}%)</h2>
       <MovieList movies={matchingMovies} heading="All Movies" updateIsWatched={toggleWatchedStatus} />
       <MovieList movies={moviesAfter2020} heading="Movies Released After 2020" updateIsWatched={toggleWatchedStatus} />
       <MovieList movies={moviesBefore2000} heading="Movies Released Before 2000" updateIsWatched={toggleWatchedStatus} />
