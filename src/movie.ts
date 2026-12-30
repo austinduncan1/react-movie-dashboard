@@ -6,3 +6,8 @@ export type Movie = {
   year: number,
   isWatched: boolean
 }
+
+export type MovieState = 
+| {status : 'loading'}
+| {status : 'success', movies : Movie[]}
+| {status : 'error', message : string};
