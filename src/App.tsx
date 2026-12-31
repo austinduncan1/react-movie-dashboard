@@ -2,18 +2,12 @@ import './App.css'
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import type { Movie, MovieState } from './movie';
-import MovieList from './MovieList';
-import SearchBar from './SearchBar';
-import ClearSearchButton from './ClearSearchButton';
+import { Routes, Route } from 'react-router';
 import { AddMovieForm } from './AddMovieForm';
 import isMovieArray from './movieValidation';
-
-function applyFilters(movies : Movie[], searchString : string, applyWatchedFilter : boolean) : Movie[]
-{
-  return movies.filter(movie => {
-    return movie.title.toLowerCase().includes(searchString.toLowerCase()) && (applyWatchedFilter ? movie.isWatched : true);
-  }
-)}
+import WatchlistPage from './WatchlistPage';
+import MovieDetailsPage from './MovieDetailsPage';
+import NotFoundPage from './NotFoundPage';
 
 function handleRequestError(error : unknown) : MovieState
 {
@@ -56,11 +50,6 @@ function App()
             setMovieState(handleRequestError(errorResp))
           })
     }, [])
-
-  function clearSearchString()
-  {
-    setSearchString('')
-  }
 
   function toggleWatchedStatus(id : number)
   {
@@ -121,34 +110,22 @@ function App()
     return <p>The movies failed to load: {movieState.message}</p>
   }
 
-  if (movieState.movies.length === 0)
-  {
-    return (<>
-      <p>There are currently no movies available.  Add one?</p>
-      <AddMovieForm onAddMovie={addMovie} isMovieUnique={checkInputUniqueByYearAndTitle}/>
-    </>);
-  }
-
-  const matchingMovies = applyFilters(movieState.movies, searchString, isOnlyWatched)
-  const moviesAfter2020 = matchingMovies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
-  const moviesBefore2000 = matchingMovies.filter(movie => movie.year < 2000)
-  const totalWatchedCount = movieState.movies.filter(movie => movie.isWatched).length
-
   return (
     <>
-      {matchingMovies.length === 0 && <p>There are currently no movies that match your search.</p>}
-      <AddMovieForm onAddMovie={addMovie} isMovieUnique={checkInputUniqueByYearAndTitle}/>
-      <br/>
-      <SearchBar searchText={searchString} onSearchChange={setSearchString}/>
-      {searchString !== '' && <ClearSearchButton onClick={clearSearchString}/>}
-      <label htmlFor="isWatchFilter">
-        Show watched movies only: <input type="checkbox" id="isWatchFilter" checked={isOnlyWatched} onChange={(e) => setIsOnlyWatched(e.target.checked)}/>
-      </label>
-      <h2>Watched {totalWatchedCount} of {movieState.movies.length} movies (
-        {Math.round((totalWatchedCount / movieState.movies.length) * 100)}%)</h2>
-      <MovieList movies={matchingMovies} heading="All Movies" updateIsWatched={toggleWatchedStatus} />
-      <MovieList movies={moviesAfter2020} heading="Movies Released After 2020" updateIsWatched={toggleWatchedStatus} />
-      <MovieList movies={moviesBefore2000} heading="Movies Released Before 2000" updateIsWatched={toggleWatchedStatus} />
+      <Routes>
+        <Route path='/' 
+              element={<WatchlistPage 
+                          movies={movieState.movies} 
+                          searchString={searchString} 
+                          setSearchString={setSearchString}
+                          isOnlyWatched={isOnlyWatched}
+                          setIsOnlyWatched={setIsOnlyWatched}
+                          addMovie={addMovie}
+                          toggleWatchedStatus={toggleWatchedStatus}
+                          isMovieUnique={checkInputUniqueByYearAndTitle}/>}/>
+        <Route path='/movies/:id' element={<MovieDetailsPage movies={movieState.movies} toggleWatchedStatus={toggleWatchedStatus}/>}/>
+        <Route path='*' element={<NotFoundPage/>}/>
+      </Routes>
     </>
   );
 }
