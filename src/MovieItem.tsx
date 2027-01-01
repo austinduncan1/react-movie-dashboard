@@ -1,6 +1,5 @@
 import type {Movie} from './movie';
 import { Link } from 'react-router';
-import { isRating } from './movieValidation';
 
 interface MovieItemProps 
 {
@@ -11,9 +10,15 @@ interface MovieItemProps
 export default function MovieItem({movie, updateIsWatched}: MovieItemProps)
 {
     return <li>
-            <Link to={`/movies/${movie.id}`}>{movie.title}</Link> ({movie.year})
-            <br />
-            <p>Rating: {isRating(movie.rating) ? movie.rating : "Not yet rated!  Open the details page to rate."}</p>
+            <Link to={`/movies/${movie.id}`}>
+                {movie.title}
+            </Link> ({movie.year})
+
+            <p>
+                Rating: {movie.rating !== undefined
+                    ? `${movie.rating}/5`
+                    : "Not yet rated"}
+            </p>
             <label>
                 Watched?
             <input type="checkbox" checked={movie.isWatched} onChange={() => updateIsWatched(movie.id)}/>

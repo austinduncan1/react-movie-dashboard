@@ -52,7 +52,13 @@ export default function MovieDetailsPage({movies, toggleWatchedStatus, updateRat
                             onChange={() => toggleWatchedStatus(movie.id)}
                         />
                     </label>
-                    <RatingComp key={movie.id} movie={movie} updateRating={updateRating}/>
+                    {movie.isWatched && (
+                        <RatingComp
+                            key={movie.id}
+                            movie={movie}
+                            updateRating={updateRating}
+                        />
+                    )}
                     <Link to={`/movies/${prevMovieId}`}>Previous</Link>
                     <Link to={`/movies/${nextMovieId}`}>Next</Link>
                     <Link to={`/`}>Return to Watchlist</Link>
