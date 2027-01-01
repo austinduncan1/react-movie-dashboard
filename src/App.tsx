@@ -1,13 +1,13 @@
 import './App.css'
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import type { Movie, MovieState } from './movie';
+import type { MovieState } from './movie';
 import { Routes, Route } from 'react-router';
-import { AddMovieForm } from './AddMovieForm';
 import isMovieArray from './movieValidation';
 import WatchlistPage from './WatchlistPage';
 import MovieDetailsPage from './MovieDetailsPage';
 import NotFoundPage from './NotFoundPage';
+import type { Rating } from './rating';
 
 function handleRequestError(error : unknown) : MovieState
 {
@@ -57,10 +57,9 @@ function App()
       {
         if (prev.status === 'success')
         {
-          
           return {...prev,
             movies : prev.movies.map(movie => 
-              movie.id === id ? {...movie, isWatched : !movie.isWatched} : movie
+              movie.id === id ? {...movie, isWatched : !movie.isWatched, rating : undefined} : movie
           )
         }
         } else
@@ -68,6 +67,23 @@ function App()
           return prev
         }
       }) 
+  }
+
+function updateRating(id: number, rating?: Rating) {
+    setMovieState(prev => {
+      if (prev.status !== 'success') {
+        return prev
+      }
+
+      return {
+        ...prev,
+        movies: prev.movies.map(movie =>
+          movie.id === id && movie.isWatched
+            ? { ...movie, rating }
+            : movie
+        )
+      }
+    })
   }
   
   function addMovie(titleInput : string, yearInput : number)
@@ -123,7 +139,7 @@ function App()
                           addMovie={addMovie}
                           toggleWatchedStatus={toggleWatchedStatus}
                           isMovieUnique={checkInputUniqueByYearAndTitle}/>}/>
-        <Route path='/movies/:id' element={<MovieDetailsPage movies={movieState.movies} toggleWatchedStatus={toggleWatchedStatus}/>}/>
+        <Route path='/movies/:id' element={<MovieDetailsPage movies={movieState.movies} toggleWatchedStatus={toggleWatchedStatus} updateRating={updateRating}/>}/>
         <Route path='*' element={<NotFoundPage/>}/>
       </Routes>
     </>

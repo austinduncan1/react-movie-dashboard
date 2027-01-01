@@ -3,6 +3,7 @@ import SearchBar from "./SearchBar"
 import ClearSearchButton from "./ClearSearchButton"
 import MovieList from "./MovieList"
 import type { Movie } from "./movie"
+import {isRating} from "./movieValidation"
 
 interface WatchlistPageProps
 {
@@ -43,7 +44,9 @@ export default function WatchlistPage({ movies,
     const matchingMovies = applyFilters(movies, searchString, isOnlyWatched)
     const moviesAfter2020 = matchingMovies.filter(movie => movie.year > 2020).sort((a,b) => b.year - a.year)
     const moviesBefore2000 = matchingMovies.filter(movie => movie.year < 2000)
+    const topRatedMovies = matchingMovies.filter(movie => isRating(movie.rating) && movie.rating >= 4).sort((a, b) => b.rating - a.rating)
     const totalWatchedCount = movies.filter(movie => movie.isWatched).length
+    const totalRatedCount = movies.filter(movie => isRating(movie.rating)).length
     return <>
         {matchingMovies.length === 0 && <p>There are currently no movies that match your search.</p>}
         <AddMovieForm onAddMovie={addMovie} isMovieUnique={isMovieUnique}/>
@@ -55,8 +58,10 @@ export default function WatchlistPage({ movies,
         </label>
         <h2>Watched {totalWatchedCount} of {movies.length} movies (
             {movies.length !== 0 ? Math.round((totalWatchedCount / movies.length) * 100) : 0}%)</h2>
+        <h2>Rated {totalRatedCount} of {movies.length} movies ({movies.length !== 0 ? Math.round((totalRatedCount / movies.length) * 100) : 0}%)</h2>
         <MovieList movies={matchingMovies} heading="All Movies" updateIsWatched={toggleWatchedStatus} />
         <MovieList movies={moviesAfter2020} heading="Movies Released After 2020" updateIsWatched={toggleWatchedStatus} />
         <MovieList movies={moviesBefore2000} heading="Movies Released Before 2000" updateIsWatched={toggleWatchedStatus} />
+        <MovieList movies={topRatedMovies} heading="Top Rated Movies (4-stars and above)" updateIsWatched={toggleWatchedStatus} />
     </>
 }

@@ -1,13 +1,16 @@
 import type { Movie } from "./movie"
 import { Link, useParams } from "react-router"
+import {Rating as RatingComp} from "./Rating.tsx"
+import type {Rating} from "./rating.ts"
 
 interface MovieDetailsPageProps
 {
     movies : Movie[],
-    toggleWatchedStatus : (id : number) => void
+    toggleWatchedStatus : (id : number) => void,
+    updateRating : (id : number, rating? : Rating) => void
 }
 
-export default function MovieDetailsPage({movies, toggleWatchedStatus} : MovieDetailsPageProps)
+export default function MovieDetailsPage({movies, toggleWatchedStatus, updateRating} : MovieDetailsPageProps)
 {
     const {id : idString} = useParams()
     if (idString)
@@ -49,6 +52,7 @@ export default function MovieDetailsPage({movies, toggleWatchedStatus} : MovieDe
                             onChange={() => toggleWatchedStatus(movie.id)}
                         />
                     </label>
+                    <RatingComp key={movie.id} movie={movie} updateRating={updateRating}/>
                     <Link to={`/movies/${prevMovieId}`}>Previous</Link>
                     <Link to={`/movies/${nextMovieId}`}>Next</Link>
                     <Link to={`/`}>Return to Watchlist</Link>
